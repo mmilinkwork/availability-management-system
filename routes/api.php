@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\UserRegisterController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,3 +16,5 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::post('/register', UserRegisterController::class)->name('register');
+Route::post('/login', [AuthenticationController::class, 'store'])->name('login');
+Route::middleware('auth:sanctum')->delete('/logout', [AuthenticationController::class, 'destroy'])->name('logout');
