@@ -21,6 +21,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
+        'timezone',
     ];
 
     /**
@@ -41,4 +42,14 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    /**
+     * Change global timezone for authenticated user.
+     *
+     * @return void
+     */
+    public function changeTimezone(): void
+    {
+        config(['app.timezone' => $this->timezone]);
+    }
 }
