@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\UserRegisterController;
+use App\Http\Controllers\UserVerifyController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -15,3 +17,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::post('/register', UserRegisterController::class)->name('register');
+Route::post('/login', [AuthenticationController::class, 'store'])->name('login');
+Route::middleware('auth:sanctum')->delete('/logout', [AuthenticationController::class, 'destroy'])->name('logout');
+Route::middleware('auth:sanctum')->get('/email/verify/{id}/{hash}', [UserVerifyController::class, 'index'])->name('verification.verify');
+Route::middleware('auth:sanctum')->post('/email/verification-notification', [UserVerifyController::class, 'store'])->name('verification.send');
+
