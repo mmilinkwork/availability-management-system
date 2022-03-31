@@ -19,8 +19,8 @@ class ScheduleAvailabilityFactory extends Factory
     public function definition()
     {
         return [
-            'start' => Carbon::now()->timestamp,
-            'end' => Carbon::now()->addDays(rand(1, 10))->timestamp,
+            'start' => Carbon::now()->toDateTimeString(),
+            'end' => Carbon::now()->addDays(rand(1, 10))->toDateTimeString(),
             'is_recurring' => rand(0, 1),
             'user_id' => User::factory()->create()->id,
         ];
