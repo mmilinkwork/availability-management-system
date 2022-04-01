@@ -24,22 +24,6 @@ class GetAllAvailabilitiesTest extends TestCase
     }
 
     /**
-     * Login user to get Bearer token.
-     *
-     * @return string
-     */
-    private function loginUser(): string
-    {
-        $user = User::factory()->create(['password' => Hash::make("somepassword")]);
-        $response = $this->postJson(route('login'), [
-            'email' => $user->email,
-            'password' => "somepassword"
-        ]);
-
-        return json_decode($response->getContent())->token;
-    }
-
-    /**
      * Create list of availabilities.
      *
      * @return void
