@@ -15,7 +15,7 @@ class GetAllAvailabilitiesTest extends TestCase
      */
     public function all_availabilities()
     {
-        $token = $this->loginUser();
+        $token = $this->loginUser()->token;
         $this->createAvailabilities();
 
         $response = $this->withHeaders(['Authorization'=>'Bearer '. $token])->getJson(route('availabilities.get'));

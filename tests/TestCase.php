@@ -5,6 +5,7 @@ namespace Tests;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Hash;
 
 abstract class TestCase extends BaseTestCase
@@ -14,9 +15,9 @@ abstract class TestCase extends BaseTestCase
     /**
      * Login user to get Bearer token.
      *
-     * @return string
+     * @return object
      */
-    protected function loginUser(): string
+    protected function loginUser(): object
     {
         $user = User::factory()->create(['password' => Hash::make("somepassword")]);
         $response = $this->postJson(route('login'), [
@@ -24,6 +25,6 @@ abstract class TestCase extends BaseTestCase
             'password' => "somepassword"
         ]);
 
-        return json_decode($response->getContent())->token;
+        return json_decode($response->getContent());
     }
 }
