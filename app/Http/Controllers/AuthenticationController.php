@@ -22,6 +22,8 @@ class AuthenticationController extends Controller
             $user = User::where('email', $loginRequest->get('email'))->first();
             $token = $user->createToken($user->email);
 
+            $user->changeTimezone();
+
             return response()->json([
                 'message' => Lang::get('common.successful_login'),
                 'user' => new UserResource($user),
