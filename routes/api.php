@@ -22,3 +22,4 @@ Route::middleware('auth:sanctum')->delete('/logout', [AuthenticationController::
 Route::middleware('auth:sanctum')->get('/email/verify/{id}/{hash}', [UserVerifyController::class, 'index'])->name('verification.verify');
 Route::middleware('auth:sanctum')->post('/email/verification-notification', [UserVerifyController::class, 'store'])->name('verification.send');
 Route::middleware('auth:sanctum')->get('/availabilities', [ScheduleAvailabilityController::class, 'index'])->name('availabilities.get');
+Route::middleware('auth:sanctum')->post('/availabilities', [ScheduleAvailabilityController::class, 'store'])->name('availabilities.post');
