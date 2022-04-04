@@ -14,11 +14,16 @@ abstract class TestCase extends BaseTestCase
     /**
      * Login user to get Bearer token.
      *
+     * @param string $timezone
      * @return object
      */
-    protected function loginUser(): object
+    protected function loginUser(string $timezone = "UTC"): object
     {
-        $user = User::factory()->create(['password' => Hash::make("somepassword")]);
+        $user = User::factory()->create([
+            'password' => Hash::make("somepassword"),
+            'timezone' => $timezone
+        ]);
+
         $response = $this->postJson(route('login'), [
             'email' => $user->email,
             'password' => "somepassword"
