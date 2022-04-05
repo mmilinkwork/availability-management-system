@@ -43,7 +43,7 @@ class ScheduleAvailabilityController extends Controller
     {
         $user =  $storeAvailabilityRequest->user();
 
-        if ($user->canSchedule($storeAvailabilityRequest->start, $storeAvailabilityRequest->end)) {
+        if (!$user->canSchedule($storeAvailabilityRequest->start, $storeAvailabilityRequest->end)) {
             return response()->json(['message' => 'Invalid date range for availability schedule.'], 422);
         }
 
