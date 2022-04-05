@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Facades\TimezoneFacade;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -62,5 +63,23 @@ class User extends Authenticatable implements MustVerifyEmail
     public function changeTimezone(): void
     {
         config(['app.timezone' => $this->timezone]);
+    }
+
+    /**
+     * Check can schedule availability.
+     *
+     * @param string $start
+     * @param string $end
+     * @return bool
+     */
+    public function canSchedule(string $start, string $end): bool
+    {
+        $start = TimezoneFacade::convertToUTC($start);
+        $end = TimezoneFacade::convertToUTC($end);
+
+        return  $this->availabilities()->whereBetween('start', [$start, $end])->exists() ||
+                $this->availabilities()->whereBetween('end', [$start, $end])->exists() ||
+                $this->availabilities()->where('start', '<', $start)->where('end', '>', $start)->exists() ||
+                $this->availabilities()->where('start', $start)->where('end', $end)->exists();
     }
 }
