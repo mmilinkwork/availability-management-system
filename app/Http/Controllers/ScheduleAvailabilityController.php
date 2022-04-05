@@ -6,13 +6,21 @@ use App\Facades\TimezoneFacade;
 use App\Http\Requests\StoreAvailabilityRequest;
 use App\Http\Resources\ScheduleAvailabilityResource;
 use App\Models\ScheduleAvailability;
-use App\Services\Timezone\DateTimezoneService;
-use Carbon\Carbon;
+use App\Services\Interfaces\AvailabilityManagementSystemServiceInterface;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Auth;
 
 class ScheduleAvailabilityController extends Controller
 {
+    protected AvailabilityManagementSystemServiceInterface $availabilityManagementSystemService;
+
+    /**
+     * @param AvailabilityManagementSystemServiceInterface $availabilityManagementSystemService
+     */
+    public function __construct(AvailabilityManagementSystemServiceInterface $availabilityManagementSystemService)
+    {
+        $this->availabilityManagementSystemService = $availabilityManagementSystemService;
+    }
+
     /**
      * Return all availabilities.
      *
@@ -33,31 +41,18 @@ class ScheduleAvailabilityController extends Controller
      */
     public function store(StoreAvailabilityRequest $storeAvailabilityRequest): JsonResponse
     {
-        //Treba ti globalni helper za ovo konvertovanje, ovo nema smisla ovako raditi.
-        //Za ovo obavezno treba service, jer ako se bude ovako pravilo u kontrolerima, nastace opsti kurslus.
-        $start = TimezoneFacade::convertToUTC($storeAvailabilityRequest->start);
-
-        $end = TimezoneFacade::convertToUTC($storeAvailabilityRequest->end);
-
         $user =  $storeAvailabilityRequest->user();
 
-//        dd($user->availabilities()->whereBetween('start', [$start, $end])->toSql(), $user->availabilities()->whereBetween('start', [$start, $end])->getBindings());
-        //Ovo je super da ubacim u rules. Probaj da implementiras chain of responsibility ako ima smisla.
-        //Takodje, moraces da se pozabavis recurring opcijom. To ne bi trebalo da bude problem, dodajes next week na date, i pazis da ne postoji u tom range-u.
-        if ($user->availabilities()->whereBetween('start', [$start, $end])->exists() ||
-            $user->availabilities()->whereBetween('end', [$start, $end])->exists() ||
-            $user->availabilities()->where('start', '<', $start)->where('end', '>', $start)->exists() ||
-            $user->availabilities()->where('start', $start)->where('end', $end)->exists()
-        ) {
+        if ($user->canSchedule($storeAvailabilityRequest->start, $storeAvailabilityRequest->end)) {
             return response()->json(['message' => 'Invalid date range for availability schedule.'], 422);
         }
 
-        ScheduleAvailability::create([
-            'start' => $storeAvailabilityRequest->start,
-            'end' => $storeAvailabilityRequest->end,
-            'is_recurring' => $storeAvailabilityRequest->is_recurring,
-            'user_id' => $storeAvailabilityRequest->user()->id
-        ]);
+        $this->availabilityManagementSystemService
+            ->setUser($user)
+            ->setStart($storeAvailabilityRequest->start)
+            ->setEnd($storeAvailabilityRequest->end)
+            ->setRecurring($storeAvailabilityRequest->is_recurring)
+            ->schedule();
 
         return response()->json(['message' => 'Availability scheduled.']);
     }
