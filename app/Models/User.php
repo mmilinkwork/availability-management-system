@@ -74,12 +74,18 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function canSchedule(string $start, string $end): bool
     {
+        //Probaj da implementiras chain of responsibility ako ima smisla.
         $start = TimezoneFacade::convertToUTC($start);
         $end = TimezoneFacade::convertToUTC($end);
 
-        return  $this->availabilities()->whereBetween('start', [$start, $end])->exists() ||
-                $this->availabilities()->whereBetween('end', [$start, $end])->exists() ||
-                $this->availabilities()->where('start', '<', $start)->where('end', '>', $start)->exists() ||
-                $this->availabilities()->where('start', $start)->where('end', $end)->exists();
+        return  !($this->availabilities()->whereBetween('start', [$start, $end])->exists() ||
+                  $this->availabilities()->whereBetween('end', [$start, $end])->exists() ||
+                  $this->availabilities()->where('start', '<', $start)->where('end', '>', $start)->exists() ||
+                  $this->availabilities()->where('start', $start)->where('end', $end)->exists());
+    }
+
+    public function canScheduleRecurring()
+    {
+
     }
 }
