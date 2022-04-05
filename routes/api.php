@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\ScheduleAvailabilityController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRegisterController;
 use App\Http\Controllers\UserVerifyController;
 use Illuminate\Support\Facades\Route;
@@ -23,3 +24,4 @@ Route::middleware('auth:sanctum')->get('/email/verify/{id}/{hash}', [UserVerifyC
 Route::middleware('auth:sanctum')->post('/email/verification-notification', [UserVerifyController::class, 'store'])->name('verification.send');
 Route::middleware('auth:sanctum')->get('/availabilities', [ScheduleAvailabilityController::class, 'index'])->name('availabilities.get');
 Route::middleware('auth:sanctum')->post('/availabilities', [ScheduleAvailabilityController::class, 'store'])->name('availabilities.post');
+Route::middleware('auth:sanctum')->resource('users', UserController::class)->only(['show']);
