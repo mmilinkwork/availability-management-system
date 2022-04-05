@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Facade;
 
 class ScheduleAvailability extends Model
 {
@@ -62,9 +63,7 @@ class ScheduleAvailability extends Model
      */
     public function getStartAttribute($value): Carbon
     {
-        return Carbon::
-                createFromFormat('Y-m-d H:i:s', $value, 'UTC')
-                ->setTimezone(config('app.timezone'));
+        return TimezoneFacade::convertToLocalTimezone($value);
     }
 
     /**
@@ -75,9 +74,7 @@ class ScheduleAvailability extends Model
      */
     public function getEndAttribute($value): Carbon
     {
-        return Carbon::
-                createFromFormat('Y-m-d H:i:s', $value, 'UTC')
-                ->setTimezone(config('app.timezone'));
+        return TimezoneFacade::convertToLocalTimezone($value);
     }
 
     /**
