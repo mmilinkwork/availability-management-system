@@ -5,6 +5,7 @@ namespace App\Services\SystemManagement;
 use App\Models\ScheduleAvailability;
 use App\Models\User;
 use App\Services\Interfaces\AvailabilityManagementSystemServiceInterface;
+use Carbon\Carbon;
 
 class AvailabilityManagementSystemService implements AvailabilityManagementSystemServiceInterface
 {
@@ -12,15 +13,33 @@ class AvailabilityManagementSystemService implements AvailabilityManagementSyste
     public string $end;
     public User $user;
     public bool $isRecurring = false;
+    public int $weeks = 0;
 
     public function schedule(): void
     {
-        ScheduleAvailability::create([
-            'start' => $this->start,
-            'end' => $this->end,
-            'is_recurring' => $this->isRecurring,
-            'user_id' => $this->user->id
-        ]);
+        $start = Carbon::createFromFormat('Y-m-d H:i:s', $this->start);
+        $end = Carbon::createFromFormat('Y-m-d H:i:s', $this->end);
+
+        if ($this->isRecurring) {
+            for ($i = 0; $i < $this->weeks; $i++) {
+                ScheduleAvailability::create([
+                    'start' => $start->toDateTimeString(),
+                    'end' => $end->toDateTimeString(),
+                    'is_recurring' => $this->isRecurring,
+                    'user_id' => $this->user->id
+                ]);
+
+                $start->addWeek();
+                $end->addWeek();
+            }
+        } else {
+            ScheduleAvailability::create([
+                'start' => $start->toDateTimeString(),
+                'end' => $end->toDateTimeString(),
+                'is_recurring' => $this->isRecurring,
+                'user_id' => $this->user->id
+            ]);
+        }
     }
 
     /**
@@ -68,6 +87,18 @@ class AvailabilityManagementSystemService implements AvailabilityManagementSyste
     public function setRecurring(bool $isRecurring): self
     {
         $this->isRecurring = $isRecurring;
+        return $this;
+    }
+
+    /**
+     * Set weeks for recurring.
+     *
+     * @param int $weeks
+     * @return $this
+     */
+    public function setWeeks(int $weeks): self
+    {
+        $this->weeks = $weeks;
         return $this;
     }
 }
