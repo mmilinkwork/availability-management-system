@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\TimezoneFacade;
 use App\Http\Requests\StoreAvailabilityRequest;
 use App\Http\Resources\ScheduleAvailabilityResource;
 use App\Models\ScheduleAvailability;
+use App\Services\Timezone\DateTimezoneService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -33,13 +35,9 @@ class ScheduleAvailabilityController extends Controller
     {
         //Treba ti globalni helper za ovo konvertovanje, ovo nema smisla ovako raditi.
         //Za ovo obavezno treba service, jer ako se bude ovako pravilo u kontrolerima, nastace opsti kurslus.
-        $start = Carbon::
-                    createFromFormat('Y-m-d H:i:s', $storeAvailabilityRequest->start, config('app.timezone'))
-                    ->setTimezone('UTC')->toDateTimeString();
+        $start = TimezoneFacade::convertToUTC($storeAvailabilityRequest->start);
 
-        $end = Carbon::
-                    createFromFormat('Y-m-d H:i:s', $storeAvailabilityRequest->end, config('app.timezone'))
-                    ->setTimezone('UTC')->toDateTimeString();
+        $end = TimezoneFacade::convertToUTC($storeAvailabilityRequest->end);
 
         $user =  $storeAvailabilityRequest->user();
 
