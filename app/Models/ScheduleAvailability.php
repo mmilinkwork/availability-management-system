@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Facades\TimezoneFacade;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -88,9 +89,7 @@ class ScheduleAvailability extends Model
      */
     public function setStartAttribute($value): void
     {
-        $this->attributes['start'] = Carbon::
-                                    createFromFormat('Y-m-d H:i:s', $value, config('app.timezone'))
-                                    ->setTimezone('UTC')->toDateTimeString();
+        $this->attributes['start'] = TimezoneFacade::convertToUTC($value);
     }
 
     /**
@@ -101,8 +100,6 @@ class ScheduleAvailability extends Model
      */
     public function setEndAttribute($value): void
     {
-        $this->attributes['end'] = Carbon::
-                                    createFromFormat('Y-m-d H:i:s', $value, config('app.timezone'))
-                                    ->setTimezone('UTC')->toDateTimeString();
+        $this->attributes['end'] = TimezoneFacade::convertToUTC($value);
     }
 }
