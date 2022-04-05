@@ -43,7 +43,12 @@ class ScheduleAvailabilityController extends Controller
     {
         $user =  $storeAvailabilityRequest->user();
 
-        if (!$user->canSchedule($storeAvailabilityRequest->start, $storeAvailabilityRequest->end)) {
+        $start = $storeAvailabilityRequest->start;
+        $end = $storeAvailabilityRequest->end;
+        $isRecurring = $storeAvailabilityRequest->is_recurring;
+        $weeks = $storeAvailabilityRequest->weeks;
+
+        if (!$user->canSchedule($start, $end, $isRecurring, $weeks)) {
             return response()->json(['message' => 'Invalid date range for availability schedule.'], 422);
         }
 
@@ -52,6 +57,7 @@ class ScheduleAvailabilityController extends Controller
             ->setStart($storeAvailabilityRequest->start)
             ->setEnd($storeAvailabilityRequest->end)
             ->setRecurring($storeAvailabilityRequest->is_recurring)
+            ->setWeeks($storeAvailabilityRequest->weeks)
             ->schedule();
 
         return response()->json(['message' => 'Availability scheduled.']);
