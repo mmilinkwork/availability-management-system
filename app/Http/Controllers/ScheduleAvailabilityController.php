@@ -25,6 +25,9 @@ class ScheduleAvailabilityController extends Controller
     /**
      * Return all availabilities.
      *
+     * @authenticated
+     * @responseFile storage/responses/availabilities/availabilities.index.json
+     *
      * @return JsonResponse
      */
     public function index(): JsonResponse
@@ -39,7 +42,10 @@ class ScheduleAvailabilityController extends Controller
     }
 
     /**
-     * Store frame of availability.
+     * Store availability timeframe.
+     *
+     * @authenticated
+     * @responseFile storage/responses/availabilities/availabilities.store.json
      *
      * @param StoreAvailabilityRequest $storeAvailabilityRequest
      * @return JsonResponse
