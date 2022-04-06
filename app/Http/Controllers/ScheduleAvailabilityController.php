@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Facades\TimezoneFacade;
 use App\Http\Requests\StoreAvailabilityRequest;
 use App\Http\Resources\ScheduleAvailabilityResource;
 use App\Models\ScheduleAvailability;
@@ -28,7 +27,7 @@ class ScheduleAvailabilityController extends Controller
      */
     public function index(): JsonResponse
     {
-        $availabilities = ScheduleAvailability::all();
+        $availabilities = ScheduleAvailability::filter(request()->all())->get();
 
         return response()->json(['availabilities' => ScheduleAvailabilityResource::collection($availabilities)]);
     }

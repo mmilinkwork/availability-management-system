@@ -4,10 +4,10 @@ namespace App\Models;
 
 use App\Facades\TimezoneFacade;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Facade;
 
 class ScheduleAvailability extends Model
 {
@@ -98,5 +98,29 @@ class ScheduleAvailability extends Model
     public function setEndAttribute($value): void
     {
         $this->attributes['end'] = TimezoneFacade::convertToUTC($value);
+    }
+
+    /**
+     * Filter availabilities by provided values.
+     *
+     * @param Builder $query
+     * @param array $data
+     * @return Builder
+     */
+    public function scopeFilter(Builder $query, array $data): Builder
+    {
+        if (array_key_exists('user_id', $data)) {
+            $query->where('user_id', $data['user_id']);
+        }
+
+        if (array_key_exists('start', $data)) {
+            $query->where('start', '>=', $data['start']);
+        }
+
+        if (array_key_exists('end', $data)) {
+            $query->where('end', '<=', $data['end']);
+        }
+
+        return $query;
     }
 }
