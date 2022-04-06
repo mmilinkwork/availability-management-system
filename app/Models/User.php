@@ -114,4 +114,24 @@ class User extends Authenticatable implements MustVerifyEmail
                   $this->availabilities()->where('start', '<', $start)->where('end', '>', $start)->exists() ||
                   $this->availabilities()->where('start', $start)->where('end', $end)->exists());
     }
+
+    /**
+     * Check user has candidate role.
+     *
+     * @return bool
+     */
+    public function isCandidate(): bool
+    {
+        return !$this->isAdmin();
+    }
+
+    /**
+     * Check user has admin role.
+     *
+     * @return bool
+     */
+    public function isAdmin(): bool
+    {
+        return $this->is_admin;
+    }
 }
