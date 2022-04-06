@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Lang;
 class UserVerifyController extends Controller
 {
     /**
+     * Verify registration using email.
+     *
+     * @authenticated
+     * @responseFile storage/responses/users/verify-email.json
+     *
      * @param EmailVerificationRequest $request
      * @return JsonResponse
      */
@@ -21,6 +26,11 @@ class UserVerifyController extends Controller
     }
 
     /**
+     * Verify notification, sends email with verification link.
+     *
+     * @authenticated
+     * @responseFile storage/responses/users/verify-notification.json
+     *
      * @param Request $request
      * @return JsonResponse
      */
