@@ -29,6 +29,10 @@ class ScheduleAvailabilityController extends Controller
      */
     public function index(): JsonResponse
     {
+        if (!Gate::allows('list-availabilities')) {
+            return response()->json(['message' => 'Not authorized']);
+        }
+
         $availabilities = ScheduleAvailability::filter(request()->all())->get();
 
         return response()->json(['availabilities' => ScheduleAvailabilityResource::collection($availabilities)]);

@@ -29,5 +29,9 @@ class AuthServiceProvider extends ServiceProvider
         Gate::define('set-availability', function (User $user) {
             return $user->isCandidate();
         });
+
+        Gate::define('list-availabilities', function (User $user) {
+            return $user->isAdmin();
+        });
     }
 }
