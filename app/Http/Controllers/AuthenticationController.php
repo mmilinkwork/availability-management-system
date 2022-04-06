@@ -13,6 +13,10 @@ use Illuminate\Support\Facades\Lang;
 class AuthenticationController extends Controller
 {
     /**
+     * Login user.
+     *
+     * @responseFile storage/responses/users/login.json
+     *
      * @param UserLoginRequest $loginRequest
      * @return JsonResponse
      */
@@ -35,6 +39,10 @@ class AuthenticationController extends Controller
     }
 
     /**
+     * Logout user.
+     *
+     * @responseFile storage/responses/users/logout.json
+     *
      * @param UserLogoutRequest $userLogoutRequest
      * @return JsonResponse
      */

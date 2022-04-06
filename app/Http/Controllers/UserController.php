@@ -11,6 +11,9 @@ class UserController extends Controller
     /**
      * Display the specified resource.
      *
+     * @authenticated
+     * @responseFile storage/responses/users/show.json
+     *
      * @param  int  $id
      * @return JsonResponse
      */
