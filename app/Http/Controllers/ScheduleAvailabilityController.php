@@ -7,6 +7,8 @@ use App\Http\Resources\ScheduleAvailabilityResource;
 use App\Models\ScheduleAvailability;
 use App\Services\Interfaces\AvailabilityManagementSystemServiceInterface;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 class ScheduleAvailabilityController extends Controller
 {
@@ -27,6 +29,10 @@ class ScheduleAvailabilityController extends Controller
      */
     public function index(): JsonResponse
     {
+        if (!Gate::allows('list-availabilities')) {
+            return response()->json(['message' => 'Not authorized']);
+        }
+
         $availabilities = ScheduleAvailability::filter(request()->all())->get();
 
         return response()->json(['availabilities' => ScheduleAvailabilityResource::collection($availabilities)]);
@@ -40,6 +46,10 @@ class ScheduleAvailabilityController extends Controller
      */
     public function store(StoreAvailabilityRequest $storeAvailabilityRequest): JsonResponse
     {
+        if (!Gate::allows('set-availability', Auth::user())) {
+            return response()->json(['message' => 'Not authorized']);
+        }
+
         $user =  $storeAvailabilityRequest->user();
 
         $start = $storeAvailabilityRequest->start;

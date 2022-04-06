@@ -26,7 +26,7 @@ class TimezoneTest extends TestCase
 
         $response = $this
             ->withHeaders(['Authorization'=>'Bearer '. $token])
-            ->postJson(route('availabilities.post'), [
+            ->postJson(route('availabilities.store'), [
                 'start' => $start,
                 'end' => $end,
                 'is_recurring' => false,

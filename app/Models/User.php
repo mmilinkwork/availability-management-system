@@ -97,7 +97,14 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->checkAvailableDates($start->toDateTimeString(), $end->toDateTimeString());
     }
 
-    private function checkAvailableDates(string $start, string $end)
+    /**
+     * Check is available timeframe with start and end dates.
+     *
+     * @param string $start
+     * @param string $end
+     * @return bool
+     */
+    private function checkAvailableDates(string $start, string $end): bool
     {
         $start = TimezoneFacade::convertToUTC($start);
         $end = TimezoneFacade::convertToUTC($end);
@@ -106,5 +113,25 @@ class User extends Authenticatable implements MustVerifyEmail
                   $this->availabilities()->whereBetween('end', [$start, $end])->exists() ||
                   $this->availabilities()->where('start', '<', $start)->where('end', '>', $start)->exists() ||
                   $this->availabilities()->where('start', $start)->where('end', $end)->exists());
+    }
+
+    /**
+     * Check user has candidate role.
+     *
+     * @return bool
+     */
+    public function isCandidate(): bool
+    {
+        return !$this->isAdmin();
+    }
+
+    /**
+     * Check user has admin role.
+     *
+     * @return bool
+     */
+    public function isAdmin(): bool
+    {
+        return $this->is_admin;
     }
 }

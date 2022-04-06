@@ -3,8 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\ScheduleAvailability;
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class GetAllAvailabilitiesTest extends TestCase
@@ -18,7 +16,7 @@ class GetAllAvailabilitiesTest extends TestCase
         $token = $this->loginUser()->token;
         $this->createAvailabilities();
 
-        $response = $this->withHeaders(['Authorization'=>'Bearer '. $token])->getJson(route('availabilities.get'));
+        $response = $this->withHeaders(['Authorization'=>'Bearer '. $token])->getJson(route('availabilities.index'));
 
         $response->assertStatus(200);
     }
